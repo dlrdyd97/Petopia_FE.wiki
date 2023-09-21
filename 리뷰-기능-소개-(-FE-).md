@@ -1229,7 +1229,7 @@ export default MapReviewList;
 </details>
 
 <details>
-  <summary><b>MapReviewSlider.js ( 리뷰 이미지 )</b></summary>
+  <summary><b>MapReviewSlider.js</b></summary>
 <div markdown="1">     
   
 ```javascript
