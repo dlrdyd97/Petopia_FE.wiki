@@ -405,7 +405,7 @@ export default AdminSidebar;
 
 
 <details>
-  <summary><b>AdminUserReportBE.js ( 게시글 신고관리 ) </b></summary>
+  <summary><b>AdminUserReportBE.js ( 신고관리 ) </b></summary>
 <div markdown="1">
 
 ```javascript
@@ -552,7 +552,7 @@ export default AdminUserReportBE;
 
 
 <details>
-  <summary><b>AdminUserReportBoard.js ( 신고관리 ) </b></summary>
+  <summary><b>AdminUserReportBoard.js ( 게시글 신고관리 ) </b></summary>
 <div markdown="1">
 
 ```javascript
@@ -1036,7 +1036,7 @@ export default AdminUserReportReview;
 
 
 <details>
-  <summary><b>AdminInquiry.js</b></summary>
+  <summary><b>AdminInquiry.js ( 문의답변 ) </b></summary>
 <div markdown="1">
 
 ```javascript
@@ -1110,7 +1110,7 @@ export default AdminInquiry;
 
 
 <details>
-  <summary><b>AdminInquiryList.js</b></summary>
+  <summary><b>AdminInquiryList.js ( 문의답변 리스트 ) </b></summary>
 <div markdown="1">
 
 ```javascript
@@ -1303,7 +1303,7 @@ export default AdminInquiryList;
 
 
 <details>
-  <summary><b>AdminInquiryDetail.js</b></summary>
+  <summary><b>AdminInquiryDetail.js ( 문의답변 상세 ) </b></summary>
 <div markdown="1">
 
 ```javascript
@@ -1446,7 +1446,7 @@ export default AdminInquiryDetail;
 
 
 <details>
-  <summary><b>AdminInquiryWrite.js</b></summary>
+  <summary><b>AdminInquiryWrite.js ( 문의답변 작성 ) </b></summary>
 <div markdown="1">
 
 ```javascript
@@ -1568,7 +1568,7 @@ export default AdminInquiryWrite;
 
 
 <details>
-  <summary><b>AdminInquiryUpdate.js</b></summary>
+  <summary><b>AdminInquiryUpdate.js ( 문의답변 수정 ) </b></summary>
 <div markdown="1">
 
 ```javascript
