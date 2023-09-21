@@ -59,47 +59,458 @@
 ## 💻 코드
 
 <details>
-  <summary><b>UsersDTO.java ( 회원정보 수정 )</b></summary>
+  <summary><b>UserMypage.js</b></summary>
 <div markdown="1">     
   
-```java
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-@Entity
-@Table(name = "users")
-public class UsersDTO {
-    @Id
-    @Column(name = "email", length = 255)
-    private String email;
+```javascript
+import React, { useState, useEffect } from "react";
 
-    @Column(length = 10, nullable = false)
-    private String provider;
+import Header from "../Components/Header.js";
+import Footer from "../Components/Footer.js";
+import BgLeft from "../Components/BgLeft.js";
 
-    @Column(length = 100, nullable = false)
-    private String password;
+import { NavLink, useNavigate } from "react-router-dom";
 
-    @Column(length = 50)
-    private String name;
+import "../Styles/UserMypage.css";
+import {
+  FaUser,
+  FaHeart,
+  FaComment,
+  FaEdit,
+  FaCheck,
+  FaTimes,
+  FaAngleRight,
+  FaQuestionCircle,
+} from "react-icons/fa";
 
-    @Column(length = 15, nullable = false)
-    private String nickname;
+import MyInquiry from "../Components/MyPage/MyInquiry.js";
+import axios from "axios";
+import UserUpdateComponent from "../Components/UserUpdateComponent.js";
+import LikeList from "../Components/UserBoardsLike/LikeList.js";
+import MyReviewList from "../Components/MyPage/MyReviewList.js";
 
-    @Column
-    private LocalDate birthday;
+const UserMypage = () => {
+  const [nickname, setNickname] = useState("사용자 닉네임");
+  const [editingNickname, setEditingNickname] = useState(false);
+  const [tempNickname, setTempNickname] = useState("");
+  const [imageSrc, setImageSrc] = useState(null); // 이미지 미리보기 URL
+  const defaultProfileImage = "/img/Default_profile.png"; // 기본 이미지 파일명
+  const [postCount, setPostCount] = useState(0);
+  const [userReviewCount, setUserReviewCount] = useState(0);
+  const [userInquiryCount, setUserInquiryCount] = useState(0);
+  const handleNicknameChange = (event) => {
+    setTempNickname(event.target.value);
+  };
 
-    @Column(length = 255, nullable = false)
-    private String profileImage;
+  const handleEditClick = () => {
+    setTempNickname(nickname);
+    setEditingNickname(true);
+  };
 
-    @Column(name = "joined_at", nullable = false, columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
-    private LocalDateTime joinedAt;
+  const handleConfirmClick = () => {
+    setNickname(tempNickname);
+    changeNickname();
+    setEditingNickname(false);
+  };
 
-    @Column(length = 255)
-    private String adminMemo;
+  const handleCancelClick = () => {
+    setEditingNickname(false);
+  };
 
-}
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setImageSrc(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // useEffect(() => {
+  //   // 네이버 로그인 SDK 초기화
+  //   window.naver && window.naver.login && window.naver.login.init();
+  // }, []);
+
+  // 카카오 rest api key
+  const Rest_api_key = `${process.env.REACT_APP_RESTAPI_KAKAO_APP_KEY}`;
+
+  const handleLogoutClick = () => {
+    if (sessionStorage.getItem("socialSession") === "naver") {
+      // 네이버 로그아웃
+      localStorage.removeItem("com.naver.nid.access_token");
+      localStorage.removeItem("access_token");
+    } else if (sessionStorage.getItem("socialSession") === "kakao") {
+      // 카카오 로그아웃
+      // window.Kakao.init(Rest_api_key);
+      // window.Kakao.isInitialized();
+      // window.Kakao.Auth.logout(function (response) {
+      //   if (response === true) {
+      //     window.Kakao.Auth.setAccessToken(undefined); // 토큰 제거
+      //     sessionStorage.clear(); // 세션 제거
+      //     localStorage.clear(); // 로컬스토리지 제거
+      //   }
+      // });
+      localStorage.removeItem("access_token");
+    } else if (
+      sessionStorage.getItem("email") === undefined ||
+      sessionStorage.getItem("email") === "" ||
+      sessionStorage.getItem("email") === null
+    ) {
+      alert("로그인이 필요합니다.");
+    } else {
+      alert("로그아웃 되었습니다.");
+    }
+    sessionStorage.removeItem("email");
+    sessionStorage.removeItem("socialSession");
+    window.location.href = `http://localhost:3000/`;
+  };
+  const navigate = useNavigate();
+
+  const [userInfo, setUserInfo] = useState({});
+  const signUpCheck = () => {
+    if (
+      sessionStorage.getItem("email") !== undefined &&
+      sessionStorage.getItem("email") !== "" &&
+      sessionStorage.getItem("email") !== null
+    ) {
+      axios
+        .post("/user/getuserinfo", {
+          email: sessionStorage.getItem("email"),
+        })
+        .then((res) => {
+          if (res.data === null || res.data === undefined || res.data === "") {
+            alert("로그인이 필요합니다.");
+
+            navigate("/");
+          } else {
+            setUserInfo({
+              profile: res.data.profileImage,
+              nickname: res.data.nickname,
+            });
+            setNickname(res.data.nickname);
+          }
+        })
+        .catch((e) => {
+          console.error(e);
+        });
+    }
+  };
+
+  const changeNickname = () => {
+    axios
+      .post("/user/updatenickname", {
+        email: sessionStorage.getItem("email"),
+        nickname: tempNickname,
+      })
+      .then((res) => {})
+      .catch((e) => {
+        console.error(e);
+      });
+  };
+
+  const changeProFileImg = (e) => {
+    const formData = new FormData();
+    formData.append("uploadfiles", e.target.files[0]);
+
+    axios
+      .post("/user/updateprofileimg", formData, {
+        params: {
+          email: sessionStorage.getItem("email"),
+        },
+      })
+      .then((res) => {
+        signUpCheck();
+      })
+      .catch((e) => {
+        console.error(e);
+      });
+  };
+
+  const clickUserUpdate = () => {
+    if (
+      sessionStorage.getItem("email") === null ||
+      sessionStorage.getItem("email") === "" ||
+      sessionStorage.getItem("email") === undefined
+    ) {
+      alert("로그인이 필요합니다.");
+    } else {
+      // navigate("/userupdate");
+      setMyPageAction(1);
+    }
+  };
+
+  const myPostCount = () => {
+    axios
+      .get("/myPostCount", {
+        params: { email: sessionStorage.getItem("email") },
+      })
+      .then((response) => {
+        setPostCount(response.data);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  };
+
+  const reviewCount = () => {
+    axios
+      .get("/mapReviewCount", {
+        params: { email: sessionStorage.getItem("email") },
+      })
+      .then((response) => {
+        setUserReviewCount(response.data);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  };
+
+  const inquiryCount = () => {
+    axios
+      .get("/inquiryCount", {
+        params: { email: sessionStorage.getItem("email") },
+      })
+      .then((response) => {
+        setUserInquiryCount(response.data);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  };
+
+  const [myPageAction, setMyPageAction] = useState(0); // 마이페이지 액션
+  // [액션 1 : 회원정보 수정] , [액션 2 : 관심목록] , [액션 3 : 리뷰 관리] , [액션 4 : 1:1 문의]
+
+  useEffect(() => {
+    signUpCheck();
+    setMyPageAction(0);
+    myPostCount();
+    reviewCount();
+    inquiryCount();
+  }, [nickname]);
+
+  return (
+    <>
+      <BgLeft />
+
+      <main>
+        <Header />
+        <section className="user-mypage">
+          <div className="user-mypage-area">
+            <div className="user-profile">
+              <div className="profile-image">
+                <label htmlFor="profile-image-upload">
+                  <img
+                    src={
+                      userInfo.profile !== null &&
+                      userInfo.profile !== "" &&
+                      userInfo.profile !== undefined
+                        ? userInfo.profile.includes("ssl.pstatic.net")
+                          ? userInfo.profile
+                          : userInfo.profile.includes("http://k.kakaocdn")
+                          ? userInfo.profile
+                          : process.env.PUBLIC_URL +
+                            "/uploadimgs/" +
+                            userInfo.profile
+                        : null
+                    }
+                    alt="프로필 이미지"
+                    className="profile-image-preview"
+                  />
+                </label>
+                <input
+                  type="file"
+                  id="profile-image-upload"
+                  accept="image/*"
+                  onChange={changeProFileImg}
+                  style={{ display: "none" }}
+                />
+              </div>
+              {editingNickname ? (
+                <>
+                  <input
+                    type="text"
+                    value={tempNickname}
+                    onChange={handleNicknameChange}
+                    className="user-nickname-edit"
+                  />
+                  <div className="edit-buttons">
+                    <button className="edit-check" onClick={handleConfirmClick}>
+                      <FaCheck className="edit-icon" />
+                    </button>
+                    <button className="edit-cancle" onClick={handleCancelClick}>
+                      <FaTimes className="edit-icon" />
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="user-nickname">
+                    {userInfo.nickname !== null &&
+                    userInfo.nickname !== undefined &&
+                    userInfo.nickname !== ""
+                      ? userInfo.nickname
+                      : "사용자 닉네임"}
+                  </div>
+                  <button
+                    className="edit-nickname-button"
+                    onClick={handleEditClick}
+                  >
+                    <FaEdit className="edit-icon" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="hr-line-container">
+              <hr className="hr-line" />
+            </div>
+
+            <div className="user-category">
+              <div className="category-item">
+                내 글 <span className="category-count">{postCount}</span>
+              </div>
+              <div className="category-item">
+                내 리뷰
+                <span className="category-count">{userReviewCount}</span>
+              </div>
+              <div className="category-item">
+                내 문의
+                <span className="category-count">{userInquiryCount}</span>
+              </div>
+            </div>
+          </div>
+          <div className="separationArea" />
+          {myPageAction === 0 ? (
+            <div className="user-sections">
+              <div
+                className="user-section"
+                onClick={() => {
+                  clickUserUpdate(); // [액션 1 : 회원정보 수정]
+                }}
+                style={{ cursor: "pointer" }}
+              >
+                <div className="user-section-icon">
+                  <FaUser className="user-info-icon" />
+                </div>
+                <div className="user-section-title">회원정보 수정</div>
+                <div className="user-section-icon2">
+                  <FaAngleRight className="user-info-icon2" />
+                </div>
+              </div>
+              {/* <NavLink to="/userWatchlist" className="active-link"> */}
+              <div
+                className="user-section"
+                onClick={() => {
+                  if (sessionStorage.getItem("email") != null) {
+                    setMyPageAction(2); // [액션 2 : 관심목록]
+                  } else {
+                    navigate("/login");
+                  }
+                }}
+              >
+                <div className="user-section-icon">
+                  <FaHeart className="user-info-icon" />
+                </div>
+                <div className="user-section-title">관심목록</div>
+                <div className="user-section-icon2">
+                  <FaAngleRight className="user-info-icon2" />
+                </div>
+              </div>
+              {/* </NavLink> */}
+              {/* <NavLink to="/myreview" className="active-link"> */}
+              <div
+                className="user-section"
+                onClick={() => {
+                  if (sessionStorage.getItem("email") != null) {
+                    setMyPageAction(3); // [액션 3 : 리뷰 관리]
+                  } else {
+                    navigate("/login");
+                  }
+                }}
+              >
+                <div className="user-section-icon">
+                  <FaComment className="user-info-icon" />
+                </div>
+                <div className="user-section-title">리뷰 관리</div>
+                <div className="user-section-icon2">
+                  <FaAngleRight className="user-info-icon2" />
+                </div>
+              </div>
+              {/* </NavLink> */}
+              {/* <NavLink to="/usermypageinquiry" className="active-link"> */}
+              <div
+                className="user-section"
+                onClick={() => {
+                  if (sessionStorage.getItem("email") != null) {
+                    setMyPageAction(4); // [액션 4 : 1:1 문의]
+                  } else {
+                    navigate("/login");
+                  }
+                }}
+              >
+                <div className="user-section-icon">
+                  <FaQuestionCircle className="user-info-icon" />
+                </div>
+                <div className="user-section-title">1:1 문의</div>
+                <div className="user-section-icon2">
+                  <FaAngleRight className="user-info-icon2" />
+                </div>
+              </div>
+              {/* </NavLink> */}
+              <div className="separationArea" />
+            </div>
+          ) : myPageAction === 1 ? ( // [액션 1 : 회원정보 수정]
+            <>
+              <UserUpdateComponent setMyPageAction={setMyPageAction} />
+            </>
+          ) : myPageAction === 2 ? ( // [액션 2 : 관심목록]
+            <>
+              <LikeList setMyPageAction={setMyPageAction} />
+            </>
+          ) : myPageAction === 3 ? ( // [액션 3 : 리뷰 관리]
+            <MyReviewList
+              setMyPageAction={setMyPageAction}
+              reviewCount={reviewCount}
+            />
+          ) : myPageAction === 4 ? ( // [액션 4 : 1:1 문의]
+            <>
+              <MyInquiry
+                setMyPageAction={setMyPageAction}
+                inquiryCount={inquiryCount}
+              />
+            </>
+          ) : null}
+
+          <div className="user-mypage-area">
+            {myPageAction === 0 ? (
+              <div class="button-wrapper">
+                <div class="logout-button-wrapper">
+                  <button class="logout-button" onClick={handleLogoutClick}>
+                    로그아웃
+                  </button>
+                </div>
+                {sessionStorage.getItem("email") === "admin@admin.com" ? (
+                  <div class="admin-button-wrapper">
+                    <NavLink to="/adminmypage">
+                      <button class="admin-button">관리자 페이지</button>
+                    </NavLink>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </section>
+        <Footer />
+      </main>
+    </>
+  );
+};
+
+export default UserMypage;
+
 ```
 
 </div>
@@ -107,312 +518,615 @@ public class UsersDTO {
 
 
 <details>
-  <summary><b>UserRepository.java</b></summary>
+  <summary><b>UserUpdateComponent.js</b></summary>
 <div markdown="1">     
   
-```java
-public interface UserRepository extends JpaRepository<UsersDTO, String> {
+```javascript
+import "../Styles/Login.css";
+import { useRef, useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { FaAngleLeft } from "react-icons/fa";
 
-	@Modifying
-	@Transactional
-	@Query(value = "insert into users(email, provider, password, name, nickname, birthday, profileImage) values(:email, :provider, :password, :name, :nickname, :birthday, :profileImage)", nativeQuery = true)
-	void insertUserPetopia(String email, String provider, String password, String name, String nickname,
-			LocalDate birthday, String profileImage);
+const UserUpdateComponent = ({ setMyPageAction }) => {
+  const name = useRef("");
+  const nickname = useRef("");
+  const password1 = useRef("");
+  const password2 = useRef("");
 
-	@Modifying
-	@Transactional
-	@Query(value = "insert into users(email, provider, password, nickname, profileImage) values(:email, :provider, :password, :nickname, :profileImage)", nativeQuery = true)
-	void insertUserKakao(String email, String provider, String password, String nickname, String profileImage);
+  const [currentName, setCurrentName] = useState("");
+  const [currentNickname, setCurrentNickname] = useState("");
 
-	@Modifying
-	@Transactional
-	@Query(value = "insert into users(email, provider, password, name, nickname, profileImage) values(:email, :provider, :password, :name, :nickname, :profileImage)", nativeQuery = true)
-	void insertUserNaver(String email, String provider, String password, String name, String nickname,
-			String profileImage);
+  const handleNameChange = (event) => {
+    setCurrentName(event.target.value);
+  };
 
-	UsersDTO findByEmailAndPassword(String email, String password);
+  const handleNickNameChange = (event) => {
+    setCurrentNickname(event.target.value);
+  };
 
-	List<UsersDTO> findByNameAndPasswordAndBirthday(String name, String password, LocalDate birthday);
+  const regCheck = /[\{\}\[\]\/?.,;:|\)*~`!^\-_+<>@\#$%&\\\=\(\'\"]/gi;
 
-	UsersDTO findByEmailAndNameAndBirthday(String email, String name, LocalDate birthday);
+  const navigate = useNavigate();
 
-	@Modifying
-	@Transactional
-	@Query(value = "update users set name = :name, nickname = :nickname, password = :password where email = :email", nativeQuery = true)
-	void updateUserInfo(String email, String name, String nickname, String password);
+  const clickUserUpdate = (event) => {
+    if (
+      regCheck.test(name.current.value) ||
+      regCheck.test(nickname.current.value)
+    ) {
+      alert("특수문자는 포함될 수 없습니다.");
+    } else if (password1.current.value !== password2.current.value) {
+      alert("비밀번호가 일치하지 않습니다.");
+    } else {
+      updateUserInfo();
+    }
+  };
 
-	@Modifying
-	@Transactional
-	@Query(value = "update users set nickname = :nickname where email = :email", nativeQuery = true)
-	void updateNickname(String email, String nickname);
-	
-	@Modifying
-	@Transactional
-	@Query(value = "update users set profileImage = :profileImage where email = :email", nativeQuery = true)
-	void updateProFileImg(String email, String profileImage);
-	
-	@Modifying
-	@Transactional
-	void deleteByEmail(String email);
-}
+  useEffect(() => {
+    selectUserInfo();
+  }, []);
 
+  const selectUserInfo = () => {
+    axios
+      .post("/user/getuserinfo", {
+        email: sessionStorage.getItem("email"),
+      })
+      .then((res) => {
+        if (res.data === null || res.data === undefined || res.data === "") {
+          alert("가입되지 않은 회원입니다.");
+        } else if (res.data.provider !== "petopia") {
+          alert("펫토피아 계정이 아닙니다.");
+          setCurrentName(res.data.name);
+          setCurrentNickname(res.data.nickname);
+        } else {
+          setCurrentName(res.data.name);
+          setCurrentNickname(res.data.nickname);
+        }
+      })
+      .catch((e) => {
+        console.error(e);
+      });
+  };
+
+  const updateUserInfo = () => {
+    axios
+      .post("/user/updateuserinfo", {
+        email: sessionStorage.getItem("email"),
+        name: currentName,
+        nickname: currentNickname,
+        password: password1.current.value,
+      })
+      .then((res) => {
+        alert("회원 정보를 수정하였습니다. \n다시 로그인 해주세요.");
+        removeSessionStorage().then(() => {
+          window.location.href = `http://localhost:3000/login`;
+        });
+      })
+      .catch((e) => {
+        console.error(e);
+      });
+  };
+
+  const removeSessionStorage = async () => {
+    sessionStorage.removeItem("email");
+    sessionStorage.removeItem("socialSession");
+    localStorage.removeItem("com.naver.nid.access_token");
+    localStorage.removeItem("access_token");
+  };
+
+  const clickUserDelete = () => {
+    const deleteConfirm = window.confirm("회원 탈퇴 하시겠습니까?");
+    if (deleteConfirm) {
+      axios
+        .post("/user/withdrawal", {
+          email: sessionStorage.getItem("email"),
+        })
+        .then((res) => {
+          localStorage.removeItem("com.naver.nid.access_token");
+          localStorage.removeItem("access_token");
+          sessionStorage.removeItem("email");
+          sessionStorage.removeItem("socialSession");
+          alert("계정을 탈퇴처리 하였습니다.");
+          window.location.href = `http://localhost:3000/`;
+        });
+    }
+  };
+
+  return (
+    <>
+      <div className="inquiryHeader">
+        <div
+          className="inquiryBack-left"
+          onClick={() => {
+            setMyPageAction(0);
+          }}
+        >
+          <FaAngleLeft className="inquiryBack-icon" />
+        </div>
+        <h4>회원정보 수정</h4>
+      </div>
+      <div className="container loginComponent">
+        <div className="input-form-backgroud row">
+          <div className="input-form col-md-12 mx-auto signUpForm">
+            <h4 className="mb-3 signUpText">회원 정보 수정</h4>
+            <form
+              className="validation-form is-invalid"
+              id="submitForm"
+              onSubmit={(event) => event.preventDefault()}
+            >
+              <div className="signUpRow">
+                <div className="col-md-5 mb-3 signUpName">
+                  {/* <Form.Text muted className="formText">
+                    성명
+                  </Form.Text> */}
+                  <label htmlFor="name"></label>
+                  <input
+                    type="text"
+                    className="form-control signUpFormInput"
+                    id="name"
+                    name="name"
+                    ref={name}
+                    placeholder="이름"
+                    maxLength="10"
+                    required
+                    value={currentName}
+                    onChange={handleNameChange}
+                  />
+
+                  <div className="invalid-feedback">이름을 입력해주세요.</div>
+                </div>
+                <div className="col-md-6 mb-3 signUpNickname">
+                  {/* <Form.Text muted className="formText">
+                    닉네임
+                  </Form.Text> */}
+                  <label htmlFor="nickname"></label>
+                  <input
+                    type="text"
+                    className="form-control signUpFormInput"
+                    id="nickname"
+                    name="nickname"
+                    ref={nickname}
+                    placeholder="닉네임"
+                    maxLength="10"
+                    required
+                    value={currentNickname}
+                    onChange={handleNickNameChange}
+                  />
+                  <div className="invalid-feedback">닉네임을 입력해주세요.</div>
+                </div>
+              </div>
+
+              <div className="mb-3 signUpRow">
+                {/* <Form.Text muted className="formText">
+                  비밀번호
+                </Form.Text> */}
+                <label htmlFor="address"></label>
+                <input
+                  type="password"
+                  className="form-control signUpFormInput"
+                  id="password1"
+                  name="password1"
+                  placeholder="비밀번호"
+                  ref={password1}
+                  maxLength="20"
+                  required
+                />
+                <div className="invalid-feedback">비밀번호를 입력해주세요.</div>
+              </div>
+
+              <div className="mb-3 signUpRow">
+                {/* <Form.Text muted className="formText">
+                  비밀번호 확인
+                </Form.Text> */}
+                <label htmlFor="password"></label>
+                <input
+                  type="password"
+                  className="form-control signUpFormInput"
+                  id="password2"
+                  placeholder="비밀번호 확인"
+                  name="password2"
+                  ref={password2}
+                  maxLength="20"
+                  required
+                />
+                <div className="invalid-feedback">
+                  비밀번호를 다시 한 번 입력해주세요.
+                </div>
+              </div>
+
+              <br />
+              <div className="mb-4 signUpBtnDiv">
+                <button
+                  className="btn btn-primary btn-sm btn-block signUpBtn findBtn"
+                  type="submit"
+                  onClick={() => {
+                    clickUserUpdate();
+                  }}
+                >
+                  수정
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div
+          className="withdrawal"
+          style={{ margin: "40px 0 0 130px", textAlign: "right" }}
+        >
+          <span onClick={() => clickUserDelete()}>회원 탈퇴</span>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default UserUpdateComponent;
 ```
 
 </div>
 </details>
 
 <details>
-  <summary><b>UserService.java</b></summary>
+  <summary><b>LikeList.js</b></summary>
 <div markdown="1">     
   
-```java
-@Service
-public class UserService {
+```javascript
+import React, { useState, useEffect, Fragment } from "react";
+import styled from "styled-components";
+import axios from "axios";
+import { NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
+import Button from "react-bootstrap/Button";
+import Form from "react-bootstrap/Form";
+import { FaAngleLeft } from "react-icons/fa";
 
-	private UserRepository repository;
-	private BoardRepository boardRepository;
-	private BoardImgRepository imgRepository;
-	private TravelRepository travelRepository;
-	private UserRecommendRepository userRecommendRepository;
-	private UserInterestRepository userInterestRepository;
-	private AdminReportRepository boardReportRepository;
+import LikeCardList from "./LikeCardList";
 
-	public UserService(UserRepository repository, BoardRepository boardRepository, BoardImgRepository imgRepository,
-			TravelRepository travelRepository, UserRecommendRepository userRecommendRepository,
-			UserInterestRepository userInterestRepository, AdminReportRepository boardReportRepository) {
-		this.repository = repository;
-		this.boardRepository = boardRepository;
-		this.imgRepository = imgRepository;
-		this.travelRepository = travelRepository;
-		this.userRecommendRepository = userRecommendRepository;
-		this.userInterestRepository = userInterestRepository;
-		this.boardReportRepository = boardReportRepository;
-	}
+const LikeContainer = styled.div`
+  padding: 0 15px;
+  max-height: 100%;
+  overflow-y: auto;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+`;
 
-	public void insertUserPetopia(String email, String provider, String password, String name, String nickname,
-			LocalDate birthday, String profileImage) {
-		repository.insertUserPetopia(email, provider, password, name, nickname, birthday, profileImage);
+const UserBoardWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  margin-bottom: 5px;
+  margin-top: 10px;
+  flex-direction: column;
+`;
 
-	}
+const TitleSearchWrap = styled.div`
+  flex-direction: row;
+  width: 100%;
+  margin-bottom: 5px;
+  align-items: center;
+`;
 
-	public void insertUserKakao(String email, String provider, String password, String nickname, String profileImage) {
-		repository.insertUserKakao(email, provider, password, nickname, profileImage);
+const LikeList = ({ setMyPageAction }) => {
+  const [interestList, setInterestList] = useState([]);
 
-	}
+  const getInterestList = () => {
+    axios
+      .get("/interest/list", {
+        params: {
+          email: sessionStorage.getItem("email"),
+        },
+      })
+      .then((res) => {
+        const { data } = res;
+        setInterestList(data);
+      })
+      .catch((e) => {
+        console.error(e);
+      });
+  };
 
-	public void insertUserNaver(String email, String provider, String password, String name, String nickname,
-			String profileImage) {
-		repository.insertUserNaver(email, provider, password, name, nickname, profileImage);
+  useEffect(() => {
+    getInterestList();
+  }, []);
 
-	}
+  return (
+    <>
+      <div className="inquiryHeader">
+        <div
+          className="inquiryBack-left"
+          onClick={() => {
+            setMyPageAction(0);
+          }}
+        >
+          <FaAngleLeft className="inquiryBack-icon" />
+        </div>
+        <h4>관심목록</h4>
+      </div>
+      <LikeContainer>
+        <UserBoardWrapper>
+          {/* <TitleSearchWrap>
+            <div className="CommunitySearch">
+              <Form className="d-flex">
+                <Form.Control
+                  type="search"
+                  placeholder="검색할 내용을 입력하세요"
+                  className="me-1 w-75 searchBar"
+                  aria-label="Search"
+                />
+                <Button
+                  className="searchBtn"
+                  variant="outline-primary"
+                  size="sm"
+                >
+                  검색
+                </Button>
+              </Form>
+            </div>
+          </TitleSearchWrap> */}
+          <LikeCardList interestList={interestList} />
+        </UserBoardWrapper>
+      </LikeContainer>
+    </>
+  );
+};
 
-	public UsersDTO getUserPetopia(String email, String password) {
-		return repository.findByEmailAndPassword(email, password);
-	}
-
-	public UsersDTO getUserInfo(String email) {
-		return repository.findById(email).orElse(null);
-	}
-
-	public List<UsersDTO> findUserEmail(String name, String password, LocalDate birthday) {
-		return repository.findByNameAndPasswordAndBirthday(name, password, birthday);
-	}
-
-	public UsersDTO findUserPassword(String email, String name, LocalDate birthday) {
-		return repository.findByEmailAndNameAndBirthday(email, name, birthday);
-	}
-
-	public void updateUserInfo(String email, String name, String nickname, String password) {
-		repository.updateUserInfo(email, name, nickname, password);
-	}
-	
-	// 닉네임 변경
-	public void updateNickname(String email, String nickname) {
-		repository.updateNickname(email, nickname);
-	}
-	
-	// 프로필사진 변경
-	public void updateProFileImg(String email, String uploadfiles) {
-		repository.updateProFileImg(email, uploadfiles);
-	}
-	
-	// 회원탈퇴
-	@Transactional
-	public void deleteUserInfo(String email) {
-		repository.deleteByEmail(email);
-	}
-
-}
-
+export default LikeList;
 ```
 
 </div>
 </details>
 
 <details>
-  <summary><b>UserController.java</b></summary>
+  <summary><b>MyReviewList.js</b></summary>
 <div markdown="1">     
   
-```java
-@RestController
-@RequestMapping("/user")
-public class UserController {
+```javascript
+import styled from "styled-components";
+import React, { useState, useEffect, Fragment } from "react";
+import { NavLink } from "react-router-dom";
+import Button from "react-bootstrap/Button";
+import { FaAngleLeft } from "react-icons/fa";
+import ReviewWriteComponent from "../ReviewWriteComponent";
+import axios from "axios";
+import MyReviewDetail from "./MyReviewDetail";
 
-	private UserService userService;
-	private BoardService boardService;
-	private AdminReportService boardReportService;
-	private UserInterestService userInterestService;
-	private UserRecommendService userRecommendService;
-	private InquiryServiceImpl inquiryService;
-	private ReviewServiceImpl reviewService;
-	private MapReviewServiceImpl mapReviewService;
+const ReviewContainer = styled.div`
+  width: 100%;
+  margin: 0 auto;
+  margin-top: -15px;
+  padding: 14px;
+`;
 
-	private ReviewImgRepository reviewImgRepository;
+const ReviewListWrap = styled.ul`
+  list-style: none;
+  padding: 0;
+  margin: 0;
+`;
 
-	public UserController(UserService userService, BoardService boardService, AdminReportService boardReportService,
-			UserInterestService userInterestService, UserRecommendService userRecommendService,
-			InquiryServiceImpl inquiryService, ReviewServiceImpl reviewService, MapReviewServiceImpl mapReviewService,
-			ReviewImgRepository reviewImgRepository) {
-		super();
-		this.userService = userService;
-		this.boardService = boardService;
-		this.boardReportService = boardReportService;
-		this.userInterestService = userInterestService;
-		this.userRecommendService = userRecommendService;
-		this.inquiryService = inquiryService;
-		this.reviewService = reviewService;
-		this.mapReviewService = mapReviewService;
+const ReviewTableHeader = styled.li`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 2px solid #333;
+  font-size: 18px;
+  color: #333;
+  font-weight: bold;
+`;
 
-		this.reviewImgRepository = reviewImgRepository;
-	}
+const ReviewTableContent = styled.li`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid #ddd;
+  font-size: 14px;
+  cursor: pointer;
+`;
 
-	@RequestMapping("/signuppetopia")
-	public void insertUserPetopia(@RequestBody UsersDTO users) {
-		userService.insertUserPetopia(users.getEmail(), users.getProvider(), users.getPassword(), users.getName(),
-				users.getNickname(), users.getBirthday(), users.getProfileImage());
+const ReviewContent = styled.td`
+  word-break: break-all;
+  min-width: 150px;
+  max-width: 155px;
+  margin-left: 50px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+`;
 
-	}
+const ReviewDate = styled.td`
+  margin-right: -10px;
+`;
 
-	@RequestMapping("/signupkakao")
-	public void insertUserKakao(@RequestBody UsersDTO users) {
-		userService.insertUserKakao(users.getEmail(), users.getProvider(), users.getPassword(), users.getNickname(),
-				users.getProfileImage());
-	}
+const ReviewCheckbox = styled.input`
+  margin-right: 16px;
+`;
 
-	@RequestMapping("/signupnaver")
-	public void insertUserNaver(@RequestBody UsersDTO users) {
-		userService.insertUserNaver(users.getEmail(), users.getProvider(), users.getPassword(), users.getName(),
-				users.getNickname(), users.getProfileImage());
-	}
+const ReviewButtonsWrap = styled.div`
+  display: flex;
+  justify-content: space-evenly;
+  margin-top: 20px;
+`;
 
-	@RequestMapping("/getuserpetopia")
-	public UsersDTO getUser(@RequestBody UsersDTO users) {
-		return userService.getUserPetopia(users.getEmail(), users.getPassword());
-	}
+const ReviewList = ({ setMyPageAction, reviewCount }) => {
+  const [checkedReviews, setCheckedReviews] = useState([]);
 
-	@RequestMapping("/getuserinfo")
-	public UsersDTO getUserInfo(@RequestBody UsersDTO users) {
-		return userService.getUserInfo(users.getEmail());
-	}
+  const handleCheckAll = (e) => {
+    if (e.target.checked) {
+      const allReviewsIds = reviewdatalist.map((review) => review.id);
+      setCheckedReviews(allReviewsIds);
+    } else {
+      setCheckedReviews([]);
+    }
+  };
 
-	@RequestMapping("/findemail")
-	public List<UsersDTO> findUserEmail(@RequestBody UsersDTO users) {
-		return userService.findUserEmail(users.getName(), users.getPassword(), users.getBirthday());
-	}
+  const handleCheck = (review) => {
+    if (checkedReviews.includes(review.id)) {
+      setCheckedReviews(checkedReviews.filter((r) => r !== review.id));
+    } else {
+      setCheckedReviews([...checkedReviews, review.id]);
+    }
+  };
 
-	@RequestMapping("/findpassword")
-	public UsersDTO findUserPassword(@RequestBody UsersDTO users) {
-		return userService.findUserPassword(users.getEmail(), users.getName(), users.getBirthday());
-	}
+  const handleDelete = (reviewIds) => {
+    axios
+      .post("/myreviewdelete", reviewIds)
+      .then((res) => {
+        myReviewList();
+        reviewCount();
+      })
+      .catch((e) => {
+        console.error(e);
+      });
+  };
 
-	@RequestMapping("/updateuserinfo")
-	public void updateUserInfo(@RequestBody UsersDTO users) {
-		userService.updateUserInfo(users.getEmail(), users.getName(), users.getNickname(), users.getPassword());
-	}
+  const [myPageReviewAction, setMyPageReviewAction] = useState(0); // 마이 리뷰 액션
+  // [액션 0 : 리뷰 리스트] [액션 1 : 리뷰 상세] , [액션 2 : 리뷰 수정]
+  const [reviewdatalist, setReviewdatalist] = useState([]);
+  const [reviewdata, setReviewdata] = useState([]);
 
-	// 닉네임 변경
-	@RequestMapping("/updatenickname")
-	public void updateNickname(@RequestBody UsersDTO users) {
-		userService.updateNickname(users.getEmail(), users.getNickname());
-	}
+  useEffect(() => {
+    myReviewList();
+  }, []);
 
-	// 프로필사진 변경
-	@ResponseBody
-	@RequestMapping("/updateprofileimg")
-	public void updateProFileImg(@RequestParam MultipartFile[] uploadfiles,@RequestParam("email") String email) throws IOException {
-		String thumbnail = UUID.randomUUID().toString().replaceAll("-", "") + ".jpg";
-		for (MultipartFile file : uploadfiles) {
-			if (!file.isEmpty()) {
-				File storedFilename = new File(thumbnail);
-//				File storedFilename = new File(UUID.randomUUID().toString());
-				file.transferTo(storedFilename);
-				userService.updateProFileImg(email, storedFilename.toString());
-			}
-		}
-	}
+  const myReviewList = () => {
+    axios
+      .get("/myreviewlist", {
+        params: {
+          // session의 key(email)값의 value를 가져옴
+          writer: sessionStorage.getItem("email"),
+        },
+      })
+      .then((res) => {
+        const { data } = res;
+        setReviewdatalist(data);
+      })
+      .catch((e) => {
+        console.error(e);
+      });
+  };
 
-	// 계정 삭제
-	@Transactional
-	@RequestMapping("/withdrawal")
-	public void deleteUserInfo(@RequestBody UsersDTO users) {
-		// 작성한 게시글 리스트
-		List<BoardDTO> boardDTOList = boardService.getByAuthor_email(users.getEmail());
-		for (BoardDTO boardDTO : boardDTOList) {
+  return (
+    <>
+      {myPageReviewAction === 0 ? (
+        <>
+          <div className="inquiryHeader">
+            <div
+              className="inquiryBack-left"
+              onClick={() => {
+                setMyPageAction(0);
+              }}
+            >
+              <FaAngleLeft className="inquiryBack-icon" />
+            </div>
+            <h4>내 리뷰 관리</h4>
+          </div>
+          {sessionStorage.getItem("email") != null ? (
+            reviewdatalist.length !== 0 ? (
+              <ReviewContainer>
+                {/* <ReviewListHeader>내 리뷰 관리</ReviewListHeader> */}
+                <ReviewListWrap>
+                  <ReviewTableHeader>
+                    <ReviewCheckbox
+                      type="checkbox"
+                      onChange={handleCheckAll}
+                      checked={checkedReviews.length === reviewdatalist.length}
+                    />
+                    <div className="myreviewcontentbox">업체명</div>
+                    <div className="myreviewdatebox">날짜</div>
+                  </ReviewTableHeader>
 
-			// 작성한 게시글당 신고 리스트
-			List<AdminReportDTO> boardReportDTOList = boardReportService
-					.getByReporter_email(boardDTO.getAuthor().getEmail());
-			for (AdminReportDTO boardReportDTO : boardReportDTOList) {
-				boardReportService.deleteByEmail(boardReportDTO.getReporter().getEmail());
-			}
-			boardService.deleteBoard(boardDTO.getId());
-		}
+                  {reviewdatalist.map((review) => (
+                    <ReviewTableContent key={review.id}>
+                      <ReviewCheckbox
+                        type="checkbox"
+                        checked={checkedReviews.includes(review.id)}
+                        onChange={() => handleCheck(review)}
+                      />
+                      <ReviewContent
+                        style={{}}
+                        onClick={() => {
+                          setReviewdata(review);
+                          setMyPageReviewAction(1); // [액션 1 : 리뷰 상세]
+                        }}
+                      >
+                        {review.location.facility_name}
+                      </ReviewContent>
+                      <ReviewDate>
+                        {/* {new Date(review.updatedAt).toISOString().split("T")[0]} */}
+                        {review.updatedAt.substring(0, 10).replace("T", " ")}
+                      </ReviewDate>
+                    </ReviewTableContent>
+                  ))}
+                </ReviewListWrap>
+                <ReviewButtonsWrap>
+                  <Button
+                    className="mt-2 float-right"
+                    variant="primary"
+                    size="sm"
+                    onClick={() => handleDelete(checkedReviews)}
+                  >
+                    삭제
+                  </Button>
+                </ReviewButtonsWrap>
+              </ReviewContainer>
+            ) : (
+              <div className="inquiryNone">작성된 리뷰가 없습니다.</div>
+            )
+          ) : (
+            <>
+              <div className="inquiryNone">로그인을 해주세요.</div>
+              <NavLink to="/login" style={{ textDecoration: "none" }}>
+                <div className="inquiryBox">
+                  <button className="inquiryBtn">로그인</button>
+                </div>
+              </NavLink>
+            </>
+          )}
+        </>
+      ) : myPageReviewAction === 1 ? ( // [액션 1 : 리뷰 상세]
+        <>
+          <div className="inquiryHeader">
+            <div
+              className="inquiryBack-left"
+              onClick={() => {
+                setMyPageReviewAction(0);
+              }}
+            >
+              <FaAngleLeft className="inquiryBack-icon" />
+            </div>
+            <h4>내 리뷰 관리</h4>
+          </div>
+          {/* <MyReviewDetailPage /> */}
+          <MyReviewDetail
+            setMyPageReviewAction={setMyPageReviewAction}
+            reviewdata={reviewdata}
+            handleDelete={handleDelete}
+          />
+        </>
+      ) : (
+        // [액션 2 : 리뷰 수정]
+        <>
+          <div className="inquiryHeader">
+            <div
+              className="inquiryBack-left"
+              onClick={() => {
+                setMyPageReviewAction(0);
+              }}
+            >
+              <FaAngleLeft className="inquiryBack-icon" />
+            </div>
+            <h4>리뷰 수정</h4>
+          </div>
+          <ReviewWriteComponent setMyPageReviewAction={setMyPageReviewAction} />
+        </>
+      )}
+    </>
+  );
+};
 
-		// 신고 삭제
-		boardReportService.deleteByReporter_email(users.getEmail());
-
-		// 작성한 리뷰 이미지 삭제, 다른 계정의 신고 삭제, 리뷰 삭제
-		List<MapReviewDTO> mapReviewDTOList1 = reviewService.findByWriter(users.getEmail());
-		for (MapReviewDTO mapreviewDTO : mapReviewDTOList1) {
-			reviewImgRepository.deleteAllByReview(mapreviewDTO);
-			boardReportService.deleteByReview_id(mapreviewDTO.getId());
-			mapReviewService.deleteById(mapreviewDTO.getId());
-		}
-
-		String user_email = users.getEmail();
-		// 계정이 report 한 게시글의 신고 숫자 감소 로직 + report 데이터 삭제
-		List<AdminReportDTO> boardReportDTOList = boardReportService.getByReporter_email(users.getEmail());
-		for (AdminReportDTO boardReportDTO : boardReportDTOList) {
-			if (boardReportDTO.getPost() != null) {
-				boardService.deleteReportBoard(boardReportDTO.getPost().getId());
-			}
-			if (boardReportDTO.getReview() != null) {
-				mapReviewService.deleteReportReview(boardReportDTO.getReview().getId());
-			}
-		}
-		boardReportService.deleteByReporter_email(users.getEmail());
-
-		// 계정이 recommend 한 게시글의 추천 숫자 감소 로직 + recommend 데이터 삭제
-		List<UserRecommendDTO> userRecommendDTOList = userRecommendService.findAllByUser_email(users.getEmail());
-		for (UserRecommendDTO recommend : userRecommendDTOList) {
-			boardService.deleteRecommend(recommend.getPost().getId());
-		}
-		userRecommendService.deleteAllByUser_email(users.getEmail());
-
-		// 계정이 interest 한 게시글의 좋아요 숫자 감소 로직 + interest 데이터 삭제
-		List<UserInterestDTO> userInterestDTOList = userInterestService.findAllByUser_email(users.getEmail());
-		for (UserInterestDTO interest : userInterestDTOList) {
-			boardService.deleteInterest(interest.getPost().getId());
-		}
-
-		userInterestService.deleteByUser_email(user_email);
-		inquiryService.deleteByUser_email(user_email);
-
-		userService.deleteUserInfo(users.getEmail());
-	}
-
-}
-
+export default ReviewList;
 ```
 
 </div>
@@ -420,147 +1134,90 @@ public class UserController {
 
 
 <details>
-  <summary><b>UserInterestDTO.java ( 관심목록 )</b></summary>
+  <summary><b>MyInquiry.js</b></summary>
 <div markdown="1">
 
-```java
-@Getter
-@Setter
-@Entity
-@Table(name = "interests")
-public class UserInterestDTO {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+```javascript
+import React, { useEffect } from "react";
+import MyInquiryMain from "./MyInquiryMain";
+import MyInquiryWrite from "./MyInquiryWrite";
+import MyInquiryDetail from "./MyInquiryDetail";
+import { useState } from "react";
+import MyInquiryUpdate from "./MyInquiryUpdate";
+import axios from "axios";
+import "../../Styles/MyInquiry.css";
 
-    @ManyToOne
-    @JoinColumn(name = "user_email", referencedColumnName = "email", foreignKey = @ForeignKey(name = "FK_interests_user_email"))
-    private UsersDTO user;
+const MyInquiry = ({ setMyPageAction, inquiryCount }) => {
+  // 1:1 문의 페이지 액션 useState
+  // 0 : 문의 리스트 , 1 : 문의 작성 , 2 : 문의 상세 내용 , 3 : 문의 수정
+  const [inquiryAction, setInquiryAction] = useState(0);
 
-    @ManyToOne
-    @JoinColumn(name = "post_id", referencedColumnName = "id", foreignKey = @ForeignKey(name = "FK_interests_post_id"))
-    private BoardDTO post;
+  // 리스트로 받아온 문의 데이터의 분리를 위한 useState
+  const [inquirydata, setInquirydata] = useState({});
 
-    @Column(name = "clicked_at", nullable = false, columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
-    private LocalDateTime clickedAt;
+  // DB로부터 받아온 데이터 저장 useState
+  const [inquirydb, setInquirydb] = useState([]);
 
-    @Transient
-    private String email;
+  useEffect(() => {
+    // 페이지 렌더링시 1회만 문의 리스트 불러오기
+    inquirydblist();
+  }, []);
 
-}
-```
+  const inquirydblist = () => {
+    axios
+      .get("/inquirylist", {
+        params: {
+          // session의 key(email)값의 value를 가져옴
+          user: sessionStorage.getItem("email"),
+        },
+      })
+      .then((res) => {
+        const { data } = res;
+        setInquirydb(data); // 문의 리스트들을 inquirydb 에 저장
+      })
+      .catch((e) => {
+        console.error(e);
+      });
+  };
 
-</div>
-</details>
+  return (
+    <>
+      {inquiryAction === 0 && ( // 문의 리스트
+        <MyInquiryMain
+          setInquiryAction={setInquiryAction}
+          setInquirydata={setInquirydata}
+          inquirydb={inquirydb}
+          setMyPageAction={setMyPageAction}
+        />
+      )}
+      {inquiryAction === 1 && ( // 문의 작성
+        <MyInquiryWrite
+          inquirydblist={inquirydblist}
+          setInquiryAction={setInquiryAction}
+          inquiryCount={inquiryCount}
+        />
+      )}
+      {inquiryAction === 2 && ( // 문의 상세내용
+        <MyInquiryDetail
+          inquirydata={inquirydata}
+          setInquiryAction={setInquiryAction}
+          inquirydblist={inquirydblist}
+          inquiryCount={inquiryCount}
+        />
+      )}
+      {inquiryAction === 3 && ( // 문의내용 수정
+        <MyInquiryUpdate
+          inquirydata={inquirydata}
+          setInquiryAction={setInquiryAction}
+          inquirydblist={inquirydblist}
+          setInquirydata={setInquirydata}
+        />
+      )}
+    </>
+  );
+};
 
-
-<details>
-  <summary><b>UserInterestRepository.java</b></summary>
-<div markdown="1">     
-  
-```java
-public interface UserInterestRepository extends JpaRepository<UserInterestDTO, Long> {
-
-	public Boolean existsByPost_idAndUser_email(Long post_id, String user_email);
-
-	public void deleteByPost_idAndUser_email(Long post_id, String user_email);
-
-	public void deleteByPost_id(Long id);
-
-	public int deleteByUser_email(String user_email);
-
-	public List<UserInterestDTO> findAllByUser_email(String user_email);
-
-	public List<UserInterestDTO> findByUser(UsersDTO userdto);
-
-}
-```
-
-</div>
-</details>
-
-
-<details>
-  <summary><b>UserInterestService.java</b></summary>
-<div markdown="1">     
-  
-```java
-@Service
-public class UserInterestService {
-
-	private UserInterestRepository repository;
-	private BoardRepository boardRepository;
-	private UserRepository userRepository;
-
-	public UserInterestService(UserInterestRepository repository, BoardRepository boardRepository,
-			UserRepository userRepository) {
-		this.repository = repository;
-		this.boardRepository = boardRepository;
-		this.userRepository = userRepository;
-	}
-
-	// 검사
-	public Boolean selectInterest(Long post_id, String user_email) {
-		return repository.existsByPost_idAndUser_email(Long.valueOf(post_id), user_email);
-	}
-
-	// 추천
-	public void insertInterest(BoardDTO post_id, UsersDTO user_email) {
-		UserInterestDTO InterestDTO = new UserInterestDTO();
-		InterestDTO.setPost(post_id);
-		InterestDTO.setUser(user_email);
-		InterestDTO.setClickedAt(LocalDateTime.now());
-		boardRepository.updateInterest(post_id.getId());
-		repository.save(InterestDTO);
-	}
-
-	// 해제
-	@Transactional
-	public void deleteInterest(BoardDTO post_id, UsersDTO user_email) {
-		boardRepository.deleteInterest(post_id.getId());
-		repository.deleteByPost_idAndUser_email(post_id.getId(), user_email.getEmail());
-	}
-
-	@Transactional
-	public int deleteByUser_email(String user_email) {
-		return repository.deleteByUser_email(user_email);
-
-	}
-
-	public List<UserInterestDTO> findAllByUser_email(String user_email) {
-		return repository.findAllByUser_email(user_email);
-	}
-
-	// 관심목록 리스트
-	public List<BoardDTO> getInterestList(String email) {
-
-		Optional<UsersDTO> optionaldto = userRepository.findById(email);
-		UsersDTO userdto = new UsersDTO();
-		if (optionaldto.isPresent()) {
-			userdto = optionaldto.get();
-		}
-
-		List<BoardDTO> boardDTO = new ArrayList<>();
-		List<UserInterestDTO> dto = repository.findByUser(userdto);
-
-		Optional<BoardDTO> odto;
-		BoardDTO bdto = null;
-
-		System.out.println("데이터 값 : " + dto.get(0).getId());
-
-		for (int i = 0; i < dto.size(); i++) {
-			// odto = boardRepository.findById(dto.get(i).getId());
-			odto = boardRepository.findById(dto.get(i).getPost().getId());
-
-			if (odto.isPresent()) {
-				bdto = odto.get();
-				boardDTO.add(bdto);
-			}
-		}
-
-		return boardDTO;
-	}
-}
+export default MyInquiry;
 
 ```
 
@@ -569,258 +1226,82 @@ public class UserInterestService {
 
 
 <details>
-  <summary><b>UserInterestController.java</b></summary>
+  <summary><b>MyInquiryMain.js</b></summary>
 <div markdown="1">     
   
-```java
-@RestController
-@RequestMapping("/interest")
-public class UserInterestController {
+```javascript
+import React from "react";
+import { FaAngleLeft } from "react-icons/fa";
+import { NavLink } from "react-router-dom";
+import "../../Styles/MyInquiry.css";
 
-	private UserInterestService service;
+const MyInquiryMain = ({
+  setInquiryAction,
+  setInquirydata,
+  inquirydb,
+  setMyPageAction,
+}) => {
+  return (
+    <>
+      <div className="inquiryHeader">
+        {/* 뒤로가기 */}
+        <div
+          className="inquiryBack-left"
+          onClick={() => {
+            setMyPageAction(0);
+          }}
+        >
+          <FaAngleLeft className="inquiryBack-icon" />
+        </div>
+        <h4>1:1문의</h4>
+      </div>
+      <hr className="inquiryhr1" />
+      {/* 문의 리스트 */}
+      {inquirydb.length !== 0 ? (
+        inquirydb.map((a, i) => (
+          <div
+            className="inquiryMain"
+            onClick={() => {
+              setInquirydata(a);
+              setInquiryAction(2);
+            }}
+          >
+            <div className="inquiryMain1">
+              <div className="inquiryTitleEllipsis">
+                <b className="inquiryMainTitle">{a.title}</b>
+              </div>
+              {a.answer_status === "PENDING" ? (
+                <div className="inquiryStatus">처리중</div>
+              ) : (
+                <div className="inquiryStatus">답변완료</div>
+              )}
+              <b className="inquiryMainDate">
+                {/* {new Date(a.uploadDate).toISOString().split("T")[0]} */}
+                {a.uploadDate.substring(0, 10).replace("T", " ")}
+              </b>
+            </div>
+            <hr className="inquiryhr2" />
+          </div>
+        ))
+      ) : (
+        <div className="inquiryNone">문의내역이 없습니다.</div>
+      )}
 
-	public UserInterestController(UserInterestService service) {
-		this.service = service;
-	}
+      <div className="inquiryBox">
+        <button
+          className="inquiryBtn"
+          onClick={() => {
+            setInquiryAction(1);
+          }}
+        >
+          문의하기
+        </button>
+      </div>
+    </>
+  );
+};
 
-	// 검사
-	@PostMapping("/confirmlike")
-	public Boolean selectInterest(@RequestBody UserInterestDTO interest) {
-		return service.selectInterest(interest.getPost().getId(), interest.getUser().getEmail());
-	}
-
-	// 추천
-	@PostMapping("/upperlike")
-	public void insertInterest(@RequestBody UserInterestDTO interest) {
-		service.insertInterest(interest.getPost(), interest.getUser());
-	}
-
-	// 해제
-	@PostMapping("/lowerlike")
-	public void deleteInterest(@RequestBody UserInterestDTO interest) {
-		service.deleteInterest(interest.getPost(), interest.getUser());
-	}
-
-	// 관심목록 리스트
-	@GetMapping("/list")
-	public List<BoardDTO> getInterestList(@RequestParam("email") String email) {
-		return service.getInterestList(email);
-	}
-
-}
-```
-
-</div>
-</details>
-
-
-<details>
-  <summary><b>ReviewRepository.java ( 리뷰 관리 )</b></summary>
-<div markdown="1">     
-  
-```java
-public interface ReviewRepository extends JpaRepository<MapReviewDTO, Long> {
-	
-	List<MapReviewDTO> findByWriterOrderByUpdatedAtDesc(UsersDTO writer);
-	
-	@Modifying
-	@Transactional
-    @Query(value = "delete from reviews where id IN :id", nativeQuery = true)
-    void deleteById(@Param("id") List<Long> id);
-	
-	void deleteByWriter_email(String writer_email);
-
-}
-
-```
-
-</div>
-</details>
-
-<details>
-  <summary><b>ReviewService.java</b></summary>
-<div markdown="1">     
-  
-```java
-
-public interface ReviewService {
-	
-	List<MapReviewDTO> findByWriter(String writer);
-	
-	void deleteById(List<Long> id);
-
-}
-```
-
-</div>
-</details>
-
-<details>
-  <summary><b>ReviewServiceImpl.java</b></summary>
-<div markdown="1">     
-  
-```java
-@Service
-public class ReviewServiceImpl implements ReviewService {
-
-	private ReviewRepository reviewRepository;
-
-	private UserRepository userRepository;
-
-	private MapReviewRepository mapReviewRepository;
-
-	private ReviewImgRepository reviewImgRepository;
-
-	private AdminReportRepository boardReportRepository;
-
-	public ReviewServiceImpl(ReviewRepository reviewRepository, UserRepository userRepository,
-			MapReviewRepository mapReviewRepository, ReviewImgRepository reviewImgRepository,
-			AdminReportRepository boardReportRepository) {
-		this.reviewRepository = reviewRepository;
-		this.userRepository = userRepository;
-		this.mapReviewRepository = mapReviewRepository;
-		this.reviewImgRepository = reviewImgRepository;
-		this.boardReportRepository = boardReportRepository;
-	}
-
-	@Override
-	@Transactional
-	public void deleteById(List<Long> id) {
-		MapReviewDTO reviewdto = new MapReviewDTO();
-		Optional<MapReviewDTO> dto;
-		for (int i = 0; i < id.size(); i++) {
-			dto = mapReviewRepository.findById(id.get(i));
-			if (dto.isPresent()) {
-				reviewdto = dto.get();
-				reviewImgRepository.deleteAllByReview(reviewdto);
-			}
-		}
-		boardReportRepository.deleteByReview_id(id.get(0));
-		reviewRepository.deleteById(id);
-	}
-
-	@Override
-	public List<MapReviewDTO> findByWriter(String writer) {
-		Optional<UsersDTO> optionaldto = userRepository.findById(writer);
-		UsersDTO dto = new UsersDTO();
-		if (optionaldto.isPresent()) {
-			dto = optionaldto.get();
-		} else {
-			System.out.println("이메일이 존재하지 않음");
-		}
-		return reviewRepository.findByWriterOrderByUpdatedAtDesc(dto);
-	}
-
-	public void deleteByWriter_email(String user_email) {
-		String writer_email = user_email;
-		reviewRepository.deleteByWriter_email(writer_email);
-		
-	}
-
-
-}
-```
-
-</div>
-</details>
-
-<details>
-  <summary><b>ReviewController.java</b></summary>
-<div markdown="1">     
-  
-```java
-@RestController
-public class ReviewController {
-
-	private ReviewServiceImpl reviewServiceImpl;
-
-	public ReviewController(ReviewServiceImpl reviewServiceImpl) {
-		this.reviewServiceImpl = reviewServiceImpl;
-	}
-
-	@RequestMapping("/myreviewdelete")
-	public void deleteInquiry(@RequestBody List<Long> id) {
-		reviewServiceImpl.deleteById(id);
-	}
-	
-	@RequestMapping("/myreviewlist")
-	public List<MapReviewDTO> getinquirylist(@RequestParam String writer) {
-		return reviewServiceImpl.findByWriter(writer);
-	}
-
-}
-```
-
-</div>
-</details>
-
-
-<details>
-  <summary><b>InquiryDTO.java ( 1:1 문의 )</b></summary>
-<div markdown="1">     
-  
-```java
-@Getter
-@Setter
-@Entity
-@Table(name = "inquiries")
-public class InquiryDTO {
-
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "id")
-	private Long id;
-
-	@ManyToOne
-	@JoinColumn(name = "user_email", referencedColumnName = "email", foreignKey = @ForeignKey(name = "FK_inquiries_user_email"))
-	private UsersDTO user;
-
-	@Column(name = "title", nullable = false)
-	private String title;
-
-	@Column(name = "content", nullable = false,length = 500)
-	private String content;
-
-	@Column(name = "answer_content",length = 1000)
-	private String answerContent;
-
-	@Column(name = "upload_date", nullable = false)
-	private LocalDateTime uploadDate;
-
-	@Enumerated(EnumType.STRING)
-	@Column(name = "answer_status", nullable = false)
-	private InquiryAnswerStatus answer_status;
-
-	@Column(name = "report_date")
-	private LocalDateTime reportDate;
-
-	@Transient
-	private String username;
-
-	public enum InquiryAnswerStatus {
-		PENDING, ANSWERED
-	}
-
-}
-```
-
-</div>
-</details>
-
-
-<details>
-  <summary><b>InquiryRepository.java</b></summary>
-<div markdown="1">     
-  
-```java
-public interface InquiryRepository extends JpaRepository<InquiryDTO, Long> {
-
-	List<InquiryDTO> findByUser(UsersDTO user);
-
-	void deleteByUser_email(String user_email);
-
-	int countByUserEmail(String UserEmail);
-}
+export default MyInquiryMain;
 
 ```
 
@@ -829,29 +1310,187 @@ public interface InquiryRepository extends JpaRepository<InquiryDTO, Long> {
 
 
 <details>
-  <summary><b>InquiryService.java</b></summary>
+  <summary><b>MyInquiryWrite.js</b></summary>
 <div markdown="1">     
   
-```java
-public interface InquiryService {
-	void insertinquiry(InquiryDTO inquiryDTO);
-	
-	List<InquiryDTO> inquiryList(String user);
+```javascript
+import React, { useState, useRef } from "react";
+import "bootstrap/dist/css/bootstrap.css";
+import Form from "react-bootstrap/Form";
+import axios from "axios";
+import { FaAngleLeft } from "react-icons/fa";
 
-	public void inquiryDelete(InquiryDTO inquiryDTO);
+const MyInquiryWrite = ({ setInquiryAction, inquirydblist, inquiryCount }) => {
+  const titleRef = useRef();
+  const contentRef = useRef();
 
-	public InquiryDTO inquiryModify(InquiryDTO inquiryDTO);
+  const [inquiryalert, setInquiryalert] = useState(0);
 
-	List<InquiryDTO> inquiryListAll();
+  const inquirydbwrite = () => {
+    if (titleRef.current.value === "" || titleRef.current.value === undefined) {
+      setInquiryalert(1);
+      titleRef.current.focus();
+      return false;
+    } else if (
+      contentRef.current.value === "" ||
+      contentRef.current.value === undefined
+    ) {
+      setInquiryalert(2);
+      contentRef.current.focus();
+      return false;
+    }
+    axios
+      .post("/inquirywrite", {
+        title: titleRef.current.value,
+        content: contentRef.current.value,
+        answer_status: "PENDING",
+        username: sessionStorage.getItem("email"),
+      })
+      .then((res) => {
+        inquirydblist();
+        setInquiryAction(0);
+        inquiryCount();
+      })
+      .catch((e) => {
+        console.log(e);
+      });
+  };
 
-	public InquiryDTO insertAnswer(InquiryDTO inquiryDTO);
-	
-	public InquiryDTO updateAnswer(InquiryDTO inquiryDTO);
-	
-	public InquiryDTO inquiryAnswerDelete(InquiryDTO inquiryDTO);
-	
-	int countByUserEmail(String UserEmail);
-}
+  const inquiryEnter = () => {
+    if (titleRef.current.value !== "") {
+      contentRef.current.focus();
+    } else {
+      setInquiryalert(1);
+    }
+  };
+
+  const inquiryTitleChange = () => {
+    if (titleRef.current.value !== "" || titleRef.current.value !== undefined) {
+      setInquiryalert(0);
+    }
+  };
+
+  const inquiryContentChange = () => {
+    if (
+      contentRef.current.value !== "" ||
+      contentRef.current.value !== undefined
+    ) {
+      setInquiryalert(0);
+    }
+  };
+
+  const [inquiryWriteLength, setInquiryWriteLength] = useState(0); // 문의 제목 길이
+  const [inquiryWriteLength2, setInquiryWriteLength2] = useState(0); // 문의 내용 길이
+
+  return (
+    <>
+      <div className="inquiryHeader">
+        <div
+          className="inquiryBack-left"
+          onClick={() => {
+            setInquiryAction(0);
+          }}
+        >
+          <FaAngleLeft className="inquiryBack-icon" />
+        </div>
+        <h4>1:1문의</h4>
+      </div>
+      <div className="writeFormInquiry">
+        <Form>
+          <Form.Group className="mb-3">
+            <Form.Label></Form.Label>
+            <Form.Control
+              className="writeTitle"
+              type="text"
+              placeholder="제목"
+              ref={titleRef}
+              maxLength={30}
+              onChange={() => {
+                inquiryTitleChange();
+                setInquiryWriteLength(titleRef.current.value.length);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  inquiryEnter();
+                }
+              }}
+            />
+          </Form.Group>
+          {inquiryalert === 1 ? (
+            <div className="inquiryWriteAlert">
+              <p>제목을 입력하세요.</p>
+            </div>
+          ) : inquiryWriteLength < 30 ? (
+            <div className="inquiryWriteTitleLength">
+              <div className="inquiryWriteTitleBox">
+                <p>{inquiryWriteLength} / 30</p>
+              </div>
+            </div>
+          ) : (
+            <div className="inquiryWriteTitleLength">
+              <div className="inquiryWriteTitleBox">
+                <p>
+                  <span className="inquiryWriteRed">{inquiryWriteLength}</span>/
+                  30
+                </p>
+              </div>
+            </div>
+          )}
+          <Form.Group className="mb-3 writeFormContent">
+            <Form.Label></Form.Label>
+            <Form.Control
+              as="textarea"
+              rows={3}
+              placeholder="문의 내용을 입력하세요"
+              className="contentForm"
+              ref={contentRef}
+              maxLength={500}
+              style={{ resize: "none" }}
+              onChange={() => {
+                inquiryContentChange();
+                setInquiryWriteLength2(contentRef.current.value.length);
+              }}
+            />
+          </Form.Group>
+          {inquiryalert === 2 ? (
+            <div className="inquiryWriteAlert">
+              <p>내용을 입력하세요.</p>
+            </div>
+          ) : inquiryWriteLength2 < 500 ? (
+            <div className="inquiryWriteTitleLength">
+              <div className="inquiryWriteTitleBox">
+                <p>{inquiryWriteLength2} / 500</p>
+              </div>
+            </div>
+          ) : (
+            <div className="inquiryWriteTitleLength">
+              <div className="inquiryWriteTitleBox">
+                <p>
+                  <span className="inquiryWriteRed">{inquiryWriteLength2}</span>
+                  / 500
+                </p>
+              </div>
+            </div>
+          )}
+        </Form>
+      </div>
+      <div className="inquiryWriteBox">
+        <button
+          className="inquiryBtn"
+          onClick={() => {
+            // 저장 코드 들어감
+            inquirydbwrite();
+          }}
+        >
+          작성완료
+        </button>
+      </div>
+    </>
+  );
+};
+
+export default MyInquiryWrite;
 ```
 
 </div>
@@ -859,128 +1498,130 @@ public interface InquiryService {
 
 
 <details>
-  <summary><b>InquiryServiceImpl.java</b></summary>
+  <summary><b>MyInquiryDetail.js</b></summary>
 <div markdown="1">     
   
-```java
-@Service
-public class InquiryServiceImpl implements InquiryService {
+```javascript
+import React from "react";
+import axios from "axios";
+import { FaAngleLeft } from "react-icons/fa";
 
-	private InquiryRepository inquiryRepository;
+const MyInquiryDetail = ({
+  inquirydata,
+  setInquiryAction,
+  inquirydblist,
+  inquiryCount,
+}) => {
+  //문의 삭제
+  const inquiryDelete = () => {
+    axios
+      .post("/inquirydelete", {
+        id: inquirydata.id,
+      })
+      .then((res) => {
+        inquirydblist();
+        setInquiryAction(0);
+        inquiryCount();
+      })
+      .catch((e) => {
+        console.error(e);
+      });
+  };
 
-	private UserRepository userRepository;
+  return (
+    <>
+      <div className="inquiryHeader">
+        {/* 뒤로가기 */}
+        <div
+          className="inquiryBack-left"
+          onClick={() => {
+            setInquiryAction(0);
+          }}
+        >
+          <FaAngleLeft className="inquiryBack-icon" />
+        </div>
+        <h4>1:1문의</h4>
+      </div>
+      <hr className="inquiryhr1" />
+      {/* 문의 상세내용 */}
+      <div className="inquiryDetail1">
+        <div className="inquiryDetail2">
+          <div className="inquiryMainTitleBox">
+            <b className="inquiryMainTitle">{inquirydata.title}</b>
+          </div>
+          <b className="inquiryMainDate">
+            {/* {new Date(inquirydata.uploadDate).toISOString().split("T")[0]} */}
+            {inquirydata.uploadDate.substring(0, 10).replace("T", " ")}
+          </b>
+          <br />
+          <br />
+          <b className="inquiryMainTitle">문의내용</b>
+          <div className="inquiryDetailContent">{inquirydata.content}</div>
+        </div>
+      </div>
+      <br />
+      <hr className="inquiryhr1" />
+      {inquirydata.answer_status === "ANSWERED" ? (
+        <>
+          <div className="inquiryDetail1">
+            <div className="detailSpace">
+              <b className="inquiryAnswerTitle">펫토피아 답변</b>
+              <br />
+              <b className="inquiryMainAnswerDate">
+                {/* {new Date(inquirydata.reportDate).toISOString().split("T")[0]} */}
+                {inquirydata.reportDate.substring(0, 10).replace("T", " ")}
+              </b>
+            </div>
+            <div className="inquiryDetailContent1">
+              {inquirydata.answerContent}
+            </div>
+          </div>
+        </>
+      ) : null}
+      <br />
+      <div className="inquiryDetailBox">
+        {inquirydata.answer_status === "PENDING" ? (
+          <>
+            <button
+              className="inquiryBtn"
+              onClick={() => {
+                setInquiryAction(3);
+              }}
+            >
+              수정
+            </button>
+            <button
+              className="inquiryBtn2"
+              onClick={() => {
+                if (window.confirm("삭제하시겠습니까?")) {
+                  inquiryDelete();
+                  setInquiryAction(0);
+                }
+              }}
+            >
+              삭제
+            </button>
+          </>
+        ) : (
+          <button
+            className="inquiryBtn"
+            onClick={() => {
+              if (window.confirm("삭제하시겠습니까?")) {
+                inquiryDelete();
+                setInquiryAction(0);
+              }
+            }}
+          >
+            삭제
+          </button>
+        )}
+      </div>
+    </>
+  );
+};
 
-	public InquiryServiceImpl(InquiryRepository inquiryRepository, UserRepository userRepository) {
-		this.inquiryRepository = inquiryRepository;
-		this.userRepository = userRepository;
-	}
+export default MyInquiryDetail;
 
-	@Override
-	public void insertinquiry(InquiryDTO inquiryDTO) {
-
-		UsersDTO dto = new UsersDTO();
-		Optional<UsersDTO> userdto = userRepository.findById(inquiryDTO.getUsername());
-		if (userdto.isPresent()) {
-			dto = userdto.get();
-		}
-
-		inquiryDTO.setUploadDate(LocalDateTime.now());
-		inquiryDTO.setUser(dto);
-		inquiryRepository.save(inquiryDTO);
-	}
-
-	@Override
-	public List<InquiryDTO> inquiryList(String user) {
-		Optional<UsersDTO> optionaldto = userRepository.findById(user);
-		UsersDTO dto = new UsersDTO();
-		if (optionaldto.isPresent()) {
-			dto = optionaldto.get();
-		} else {
-			System.out.println("이메일이 존재하지 않음");
-		}
-		return inquiryRepository.findByUser(dto);
-	}
-
-	@Override
-	public void inquiryDelete(InquiryDTO inquiryDTO) {
-		inquiryRepository.delete(inquiryDTO);
-	}
-
-	@Override
-	public InquiryDTO inquiryModify(InquiryDTO inquiryDTO) {
-		UsersDTO dto = new UsersDTO();
-		Optional<UsersDTO> userdto = userRepository.findById(inquiryDTO.getUsername());
-		if (userdto.isPresent()) {
-			dto = userdto.get();
-		}
-		inquiryDTO.setUploadDate(LocalDateTime.now());
-		inquiryDTO.setUser(dto);
-		return inquiryRepository.save(inquiryDTO);
-	}
-
-	@Override
-	public List<InquiryDTO> inquiryListAll() {
-		return inquiryRepository.findAll();
-	}
-
-	@Override
-	public InquiryDTO insertAnswer(InquiryDTO inquiryDTO) {
-		InquiryDTO dto = new InquiryDTO();
-		Optional<InquiryDTO> Optionaldto = inquiryRepository.findById(inquiryDTO.getId());
-		if (Optionaldto.isPresent()) {
-			dto = Optionaldto.get();
-			dto.setAnswer_status(inquiryDTO.getAnswer_status());
-			dto.setAnswerContent(inquiryDTO.getAnswerContent());
-			dto.setReportDate(LocalDateTime.now());
-		} else {
-			System.out.println("에러발생");
-		}
-
-		return inquiryRepository.save(dto);
-	}
-
-	@Override
-	public InquiryDTO updateAnswer(InquiryDTO inquiryDTO) {
-		InquiryDTO dto = new InquiryDTO();
-		Optional<InquiryDTO> Optionaldto = inquiryRepository.findById(inquiryDTO.getId());
-		if (Optionaldto.isPresent()) {
-			dto = Optionaldto.get();
-			dto.setAnswerContent(inquiryDTO.getAnswerContent());
-			dto.setReportDate(LocalDateTime.now());
-		} else {
-			System.out.println("에러발생");
-		}
-
-		return inquiryRepository.save(dto);
-	}
-
-	@Override
-	public InquiryDTO inquiryAnswerDelete(InquiryDTO inquiryDTO) {
-		InquiryDTO dto = new InquiryDTO();
-		Optional<InquiryDTO> Optionaldto = inquiryRepository.findById(inquiryDTO.getId());
-		if (Optionaldto.isPresent()) {
-			dto = Optionaldto.get();
-			dto.setAnswerContent(null);
-			dto.setAnswer_status(inquiryDTO.getAnswer_status());
-			dto.setReportDate(null);
-		} else {
-			System.out.println("에러발생");
-		}
-		return inquiryRepository.save(dto);
-	}
-
-	public void deleteByUser_email(String user_email) {
-		inquiryRepository.deleteByUser_email(user_email);
-
-	}
-
-	@Override
-	public int countByUserEmail(String UserEmail) {
-
-		return inquiryRepository.countByUserEmail(UserEmail);
-	}
-
-}
 ```
 
 </div>
@@ -988,67 +1629,206 @@ public class InquiryServiceImpl implements InquiryService {
 
 
 <details>
-  <summary><b>InquiryController.java</b></summary>
+  <summary><b>MyInquiryUpdate.js</b></summary>
 <div markdown="1">     
   
-```java
-@RestController
-public class InquiryController {
+```javascript
+import React, { useState, useRef } from "react";
+import "bootstrap/dist/css/bootstrap.css";
+import Form from "react-bootstrap/Form";
+import axios from "axios";
+import { FaAngleLeft } from "react-icons/fa";
 
-	private InquiryServiceImpl inquiryServiceImpl;
+const MyInquiryUpdate = ({
+  inquirydata,
+  setInquiryAction,
+  inquirydblist,
+  setInquirydata,
+}) => {
+  const titleRef = useRef();
+  const contentRef = useRef();
 
+  // 문의 수정
+  const inquiryUpdate = () => {
+    if (titleRef.current.value === "" || titleRef.current.value === undefined) {
+      setInquiryalert1(1);
+      titleRef.current.focus();
+      return false;
+    } else if (
+      contentRef.current.value === "" ||
+      contentRef.current.value === undefined
+    ) {
+      setInquiryalert1(2);
+      contentRef.current.focus();
+      return false;
+    }
 
-	public InquiryController(InquiryServiceImpl inquiryServiceImpl) {
-		this.inquiryServiceImpl = inquiryServiceImpl;
-	}
+    axios
+      .post("/inquiryupdate", {
+        id: inquirydata.id,
+        title: titleRef.current.value,
+        content: contentRef.current.value,
+        answer_status: inquirydata.answer_status,
+        username: sessionStorage.getItem("email"),
+      })
+      .then((res) => {
+        inquirydblist();
+        setInquirydata(res.data);
+        setInquiryAction(2);
+      })
+      .catch((e) => {
+        console.error(e);
+      });
+  };
 
-	@RequestMapping("/inquirywrite")
-	public void insertinquiry(@RequestBody InquiryDTO inquiryDTO) {
-		inquiryServiceImpl.insertinquiry(inquiryDTO);
-	}
-	
-	@RequestMapping("/inquirylist")
-	public List<InquiryDTO> getinquirylist(@RequestParam String user) {
-		return inquiryServiceImpl.inquiryList(user);
-	}
+  const [inquiryalert1, setInquiryalert1] = useState(0);
 
-	@RequestMapping("/inquirydelete")
-	public void deleteInquiry(@RequestBody InquiryDTO inquiryDTO) {
-		inquiryServiceImpl.inquiryDelete(inquiryDTO);
-	}
+  const inquiryEnter = () => {
+    if (titleRef.current.value !== "") {
+      contentRef.current.focus();
+    } else {
+      setInquiryalert1(1);
+    }
+  };
 
-	@RequestMapping("/inquiryupdate")
-	public InquiryDTO updateInquiry(@RequestBody InquiryDTO inquiryDTO) {
-		return inquiryServiceImpl.inquiryModify(inquiryDTO);
-	}
+  const inquiryTitleChange = () => {
+    if (titleRef.current.value !== "" || titleRef.current.value !== undefined) {
+      setInquiryalert1(0);
+    }
+  };
 
-	@RequestMapping("/inquiryadminlist")
-	public List<InquiryDTO> inquirylistall() {
-		return inquiryServiceImpl.inquiryListAll();
-	}
+  const inquiryContentChange = () => {
+    if (
+      contentRef.current.value !== "" ||
+      contentRef.current.value !== undefined
+    ) {
+      setInquiryalert1(0);
+    }
+  };
 
-	@RequestMapping("/inquiryanswer")
-	public InquiryDTO insertAnswer(@RequestBody InquiryDTO inquiryDTO) {
-		return inquiryServiceImpl.insertAnswer(inquiryDTO);
-	}
+  const [inquiryWriteLength, setInquiryWriteLength] = useState(
+    inquirydata.title.length
+  ); // 문의 제목 길이 , 초기값 defaultValue
+  const [inquiryWriteLength2, setInquiryWriteLength2] = useState(
+    inquirydata.content.length
+  ); // 문의 내용 길이 초기값 defaultValue
 
-	@RequestMapping("/inquiryUpdateAnswer")
-	public InquiryDTO updateAnswer(@RequestBody InquiryDTO inquiryDTO) {
-		return inquiryServiceImpl.updateAnswer(inquiryDTO);
-	}
+  return (
+    <>
+      <div className="inquiryHeader">
+        {/* 뒤로가기 */}
+        <div
+          className="inquiryBack-left"
+          onClick={() => {
+            setInquiryAction(2);
+          }}
+        >
+          <FaAngleLeft className="inquiryBack-icon" />
+        </div>
+        <h4>1:1문의</h4>
+      </div>
+      {/* 문의 수정 */}
+      <div className="writeFormInquiry">
+        <Form>
+          <Form.Group className="mb-3">
+            <Form.Label></Form.Label>
+            <Form.Control
+              className="writeTitle"
+              type="text"
+              placeholder="제목"
+              ref={titleRef}
+              maxLength={30}
+              defaultValue={inquirydata.title}
+              onChange={() => {
+                inquiryTitleChange();
+                setInquiryWriteLength(titleRef.current.value.length);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  inquiryEnter();
+                }
+              }}
+            />
+          </Form.Group>
+          {inquiryalert1 === 1 ? (
+            <div className="inquiryWriteAlert">
+              <p>제목을 입력하세요.</p>
+            </div>
+          ) : inquiryWriteLength < 30 ? (
+            <div className="inquiryWriteTitleLength">
+              <div className="inquiryWriteTitleBox">
+                <p>{inquiryWriteLength} / 30</p>
+              </div>
+            </div>
+          ) : (
+            <div className="inquiryWriteTitleLength">
+              <div className="inquiryWriteTitleBox">
+                <p>
+                  <span className="inquiryWriteRed">{inquiryWriteLength}</span>/
+                  30
+                </p>
+              </div>
+            </div>
+          )}
+          <Form.Group className="mb-3 writeFormContent">
+            <Form.Label></Form.Label>
+            <Form.Control
+              as="textarea"
+              rows={3}
+              placeholder="문의 내용을 입력하세요"
+              className="contentForm"
+              ref={contentRef}
+              maxLength={500}
+              defaultValue={inquirydata.content}
+              style={{ resize: "none" }}
+              onChange={() => {
+                inquiryContentChange();
+                setInquiryWriteLength2(contentRef.current.value.length);
+              }}
+            />
+          </Form.Group>
+          {inquiryalert1 === 2 ? (
+            <div className="inquiryWriteAlert">
+              <p>내용을 입력하세요.</p>
+            </div>
+          ) : inquiryWriteLength2 < 500 ? (
+            <div className="inquiryWriteTitleLength">
+              <div className="inquiryWriteTitleBox">
+                <p>{inquiryWriteLength2} / 500</p>
+              </div>
+            </div>
+          ) : (
+            <div className="inquiryWriteTitleLength">
+              <div className="inquiryWriteTitleBox">
+                <p>
+                  <span className="inquiryWriteRed">{inquiryWriteLength2}</span>
+                  / 500
+                </p>
+              </div>
+            </div>
+          )}
+        </Form>
+      </div>
+      <div className="inquiryUpdateBox">
+        <button
+          className="inquiryBtn"
+          onClick={() => {
+            if (window.confirm("수정하시겠습니까?")) {
+              inquiryUpdate();
+            } else {
+              return;
+            }
+          }}
+        >
+          수정
+        </button>
+      </div>
+    </>
+  );
+};
 
-	@RequestMapping("/inquiryAnswerDelete")
-	public InquiryDTO inquiryAnswerDelete(@RequestBody InquiryDTO inquiryDTO) {
-		return inquiryServiceImpl.inquiryAnswerDelete(inquiryDTO);
-	}
-	
-	@RequestMapping("/inquiryCount")
-	public int inquiryCountByWriterEmail(@RequestParam("email") String email) {
-		return inquiryServiceImpl.countByUserEmail(email);
-	}
-
-}
-
+export default MyInquiryUpdate;
 ```
 
 </div>
