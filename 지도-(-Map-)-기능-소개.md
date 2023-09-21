@@ -1723,40 +1723,6 @@ export default Modal1;
 </details>
 
 
-<details>
-  <summary><b>MapController.java</b></summary>
-<div markdown="1">     
-  
-```java
-@RestController
-public class MapController {
-
-	private MapServiceImpl mapServiceImpl;
-
-	public MapController(MapServiceImpl mapServiceImpl) {
-		this.mapServiceImpl = mapServiceImpl;
-	}
-
-	@RequestMapping("/maplist")
-	public List<MapDTO> mapServiceList() {
-		return mapServiceImpl.getmaplist();
-	}
-//
-//	@RequestMapping("/getplace")
-//	public MapDTO mapPlace(@RequestParam("lat") double lat, @RequestParam("lng") double lng) {
-//		return mapServiceImpl.findByLatAndLng(lat, lng);
-//	}
-	
-	@RequestMapping("/getplace")
-	public MapDTO mapPlace(@RequestParam("id") Long id) {
-		return mapServiceImpl.findplace(id);
-	}
-
-}
-```
-
-</div>
-</details>
 
 
 
