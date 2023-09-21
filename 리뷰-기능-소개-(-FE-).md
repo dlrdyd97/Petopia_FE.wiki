@@ -962,7 +962,7 @@ const StarRateWrap = styled.span`
 
 
 <details>
-  <summary><b>MapReviewList.js</b></summary>
+  <summary><b>MapReviewList.js ( 리뷰 리스트 ) </b></summary>
 <div markdown="1">     
   
 ```javascript
@@ -1229,7 +1229,7 @@ export default MapReviewList;
 </details>
 
 <details>
-  <summary><b>MapReviewSlider.js</b></summary>
+  <summary><b>MapReviewSlider.js ( 리뷰 이미지 슬라이드 ) </b></summary>
 <div markdown="1">     
   
 ```javascript
