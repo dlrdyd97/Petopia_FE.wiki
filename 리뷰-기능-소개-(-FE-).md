@@ -1284,26 +1284,3 @@ export default MapReviewSlider;
 </div>
 </details>
 
-<details>
-  <summary><b>ReviewImgRepository.java</b></summary>
-<div markdown="1">     
-  
-```java
-
-public interface ReviewImgRepository extends JpaRepository<ReviewImgDTO, Long> {
-
-	void deleteAllByReview(MapReviewDTO review);
-
-	List<ReviewImgDTO> findByReview(MapReviewDTO dto);
-
-	void deleteByReview_id(Long review_id);
-
-}
-```
-
-</div>
-</details>
-
-
-
-
