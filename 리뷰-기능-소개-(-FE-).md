@@ -40,7 +40,7 @@
 
 ## 💻 코드
 <details>
-  <summary><b>ReviewMain.js</b></summary>
+  <summary><b>ReviewMain.js ( 리뷰 메인 ) </b></summary>
 <div markdown="1">
 
 ```javascript
@@ -425,7 +425,7 @@ export default ReviewWrite;
 
 
 <details>
-  <summary><b>ReviewWriteComponent.js</b></summary>
+  <summary><b>ReviewWriteComponent.js ( 리뷰 작성 ) </b></summary>
 <div markdown="1">     
   
 ```javascript
@@ -885,7 +885,7 @@ export default ReviewWriteComponent;
 
 
 <details>
-  <summary><b>StarRating.js</b></summary>
+  <summary><b>StarRating.js ( 별점 ) </b></summary>
 <div markdown="1">     
   
 ```javascript
