@@ -33,7 +33,7 @@
 
 ## 💻 코드
 <details>
-  <summary><b>Home.js</b></summary>
+  <summary><b>Home.js ( 홈 화면 ) </b></summary>
 <div markdown="1">
 
 ```javascript
@@ -425,7 +425,7 @@ export default Home;
 
 
 <details>
-  <summary><b>Kakao.js</b></summary>
+  <summary><b>Kakao.js ( 지도 ) </b></summary>
 <div markdown="1">     
   
 ```javascript
@@ -1162,7 +1162,7 @@ export default Kakao;
 
 
 <details>
-  <summary><b>MapModal.js</b></summary>
+  <summary><b>MapModal.js ( 지도 모달창 ) </b></summary>
 <div markdown="1">     
   
 ```javascript
