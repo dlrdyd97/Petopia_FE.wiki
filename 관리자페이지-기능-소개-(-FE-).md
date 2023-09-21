@@ -405,7 +405,7 @@ export default AdminSidebar;
 
 
 <details>
-  <summary><b>AdminUserReportBE.js</b></summary>
+  <summary><b>AdminUserReportBE.js ( 게시글 신고관리 ) </b></summary>
 <div markdown="1">
 
 ```javascript
@@ -552,7 +552,7 @@ export default AdminUserReportBE;
 
 
 <details>
-  <summary><b>AdminUserReportBoard.js</b></summary>
+  <summary><b>AdminUserReportBoard.js ( 신고관리 ) </b></summary>
 <div markdown="1">
 
 ```javascript
@@ -788,7 +788,7 @@ export default AdminUserReportBoard;
 
 
 <details>
-  <summary><b>AdminUserReportReview.js</b></summary>
+  <summary><b>AdminUserReportReview.js ( 리뷰신고 관리 ) </b></summary>
 <div markdown="1">
 
 ```javascript
