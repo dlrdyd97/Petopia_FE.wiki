@@ -59,7 +59,7 @@
 ## 💻 코드
 
 <details>
-  <summary><b>UserMypage.js</b></summary>
+  <summary><b>UserMypage.js ( 마이페이지 메인 ) </b></summary>
 <div markdown="1">     
   
 ```javascript
@@ -518,7 +518,7 @@ export default UserMypage;
 
 
 <details>
-  <summary><b>UserUpdateComponent.js</b></summary>
+  <summary><b>UserUpdateComponent.js ( 회원정보 수정 ) </b></summary>
 <div markdown="1">     
   
 ```javascript
@@ -768,7 +768,7 @@ export default UserUpdateComponent;
 </details>
 
 <details>
-  <summary><b>LikeList.js</b></summary>
+  <summary><b>LikeList.js ( 관심목록 ) </b></summary>
 <div markdown="1">     
   
 ```javascript
@@ -878,7 +878,7 @@ export default LikeList;
 </details>
 
 <details>
-  <summary><b>MyReviewList.js</b></summary>
+  <summary><b>MyReviewList.js ( 내 리뷰 관리 ) </b></summary>
 <div markdown="1">     
   
 ```javascript
@@ -1134,7 +1134,7 @@ export default ReviewList;
 
 
 <details>
-  <summary><b>MyInquiry.js</b></summary>
+  <summary><b>MyInquiry.js ( 1:1문의 메인 ) </b></summary>
 <div markdown="1">
 
 ```javascript
@@ -1310,7 +1310,7 @@ export default MyInquiryMain;
 
 
 <details>
-  <summary><b>MyInquiryWrite.js</b></summary>
+  <summary><b>MyInquiryWrite.js ( 1:1문의 작성 ) </b></summary>
 <div markdown="1">     
   
 ```javascript
@@ -1498,7 +1498,7 @@ export default MyInquiryWrite;
 
 
 <details>
-  <summary><b>MyInquiryDetail.js</b></summary>
+  <summary><b>MyInquiryDetail.js ( 1:1문의 내용 ) </b></summary>
 <div markdown="1">     
   
 ```javascript
@@ -1629,7 +1629,7 @@ export default MyInquiryDetail;
 
 
 <details>
-  <summary><b>MyInquiryUpdate.js</b></summary>
+  <summary><b>MyInquiryUpdate.js ( 1:1문의 수정 ) </b></summary>
 <div markdown="1">     
   
 ```javascript
