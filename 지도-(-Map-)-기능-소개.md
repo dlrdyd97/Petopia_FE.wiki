@@ -423,21 +423,6 @@ export default Home;
 </details>
 
 
-<details>
-  <summary><b>MapRepository.java</b></summary>
-<div markdown="1">     
-  
-```java
-public interface MapRepository extends JpaRepository<MapDTO, Long> {
-
-	public Optional<MapDTO> findByLatAndLng(Double lat, Double lng);
-	
-}
-```
-
-</div>
-</details>
-
 
 <details>
   <summary><b>Kakao.js</b></summary>
